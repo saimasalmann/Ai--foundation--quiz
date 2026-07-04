@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Foundations Crash Course — Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #efe6d3;
+    --paper-2: #e6dabf;
+    --ink: #2b2118;
+    --ink-soft: #5c4f3f;
+    --rust: #b8532f;
+    --rust-deep: #8f3d20;
+    --sage: #566b52;
+    --sage-deep: #3d4d3a;
+    --gold: #c98a2c;
+    --card-shadow: 0 18px 40px -18px rgba(43,33,24,0.45);
+    --line: rgba(43,33,24,0.18);
+    --good: #3d6b46;
+    --good-bg: #dcead8;
+    --bad: #a33b2b;
+    --bad-bg: #f3dbd2;
+    --surface: #fffaf0;
+  }
+  [data-theme="dark"]{
+    --paper: #1b1712;
+    --paper-2: #241f18;
+    --ink: #f1e8d8;
+    --ink-soft: #c9bda3;
+    --rust: #e08a53;
+    --rust-deep: #f0a06a;
+    --sage: #8fae86;
+    --sage-deep: #a9c6a0;
+    --gold: #e7b463;
+    --card-shadow: 0 18px 50px -16px rgba(0,0,0,0.7);
+    --line: rgba(241,232,216,0.16);
+    --good: #7fbd85;
+    --good-bg: #223622;
+    --bad: #e08573;
+    --bad-bg: #3a2420;
+    --surface: #241f18;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1200px 700px at 15% -10%, color-mix(in srgb, var(--rust) 10%, transparent), transparent),
+      radial-gradient(900px 600px at 100% 10%, color-mix(in srgb, var(--sage) 12%, transparent), transparent),
+      var(--paper);
+    background-attachment: fixed;
+    font-family:'Inter', sans-serif;
+    color:var(--ink);
+    transition: background .4s ease, color .4s ease;
+    padding: 32px 16px 24px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+
+  /* header */
+  .masthead{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    margin-bottom:22px;gap:16px;
+  }
+  .brand-eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--rust-deep);margin:0 0 6px;
+  }
+  .brand-title{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:clamp(26px,5vw,38px);
+    margin:0;line-height:1.05;
+    letter-spacing:-0.01em;
+  }
+  .brand-sub{
+    font-size:13.5px;color:var(--ink-soft);margin:8px 0 0;max-width:52ch;
+  }
+  .header-right{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex-shrink:0;}
+  .credit{
+    font-family:'Space Mono', monospace;
+    font-size:11px;letter-spacing:.06em;
+    color:var(--ink-soft);
+    background:var(--surface);
+    border:1.5px solid var(--line);
+    border-radius:100px;
+    padding:7px 14px;
+    white-space:nowrap;
+  }
+  .theme-toggle{
+    display:flex;align-items:center;gap:8px;
+    background:var(--surface);
+    border:1.5px solid var(--line);
+    border-radius:100px;
+    padding:6px 6px 6px 14px;
+    cursor:pointer;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    box-shadow: var(--card-shadow);
+    flex-shrink:0;
+    user-select:none;
+  }
+  .theme-toggle .dot{
+    width:26px;height:26px;border-radius:50%;
+    background:linear-gradient(140deg,var(--gold),var(--rust));
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;
+    transition: transform .3s ease;
+  }
+
+  /* home: chapter grid */
+  .chapter-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:14px;
+    margin-bottom:26px;
+  }
+  .chapter-card{
+    background:var(--surface);
+    border:1.5px solid var(--line);
+    border-radius:16px;
+    padding:18px 18px 16px;
+    cursor:pointer;
+    text-align:left;
+    color:var(--ink);
+    box-shadow: var(--card-shadow);
+    transition: all .18s ease;
+    position:relative;
+    overflow:hidden;
+    font-family:'Inter', sans-serif;
+  }
+  .chapter-card::before{
+    content:"";
+    position:absolute;left:0;top:0;bottom:0;width:5px;
+    background:linear-gradient(180deg,var(--gold),var(--rust));
+    opacity:0;
+    transition:opacity .18s ease;
+  }
+  .chapter-card:hover{transform:translateY(-2px);border-color:var(--rust);}
+  .chapter-card.selected{border-color:var(--rust);border-width:2px;}
+  .chapter-card.selected::before{opacity:1;}
+  .chapter-num{
+    font-family:'Space Mono', monospace;
+    font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--gold);margin:0 0 8px;
+  }
+  .chapter-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:17px;
+    margin:0 0 6px;
+    line-height:1.3;
+    color:var(--ink);
+  }
+  .chapter-desc{
+    font-size:12.5px;color:var(--ink-soft);line-height:1.5;margin:0;
+  }
+  .chapter-check{
+    position:absolute;top:14px;right:14px;
+    width:20px;height:20px;border-radius:50%;
+    border:1.5px solid var(--line);
+    background:var(--paper-2);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;color:transparent;
+  }
+  .chapter-card.selected .chapter-check{
+    background:var(--rust);border-color:var(--rust);color:#fff9ee;
+  }
+
+  .start-row{display:flex;justify-content:center;margin-bottom:8px;}
+  .start-btn{
+    font-family:'Space Mono', monospace;
+    font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+    background:var(--ink);color:var(--paper);
+    border:none;border-radius:100px;
+    padding:15px 36px;
+    cursor:pointer;
+    transition: transform .15s ease, opacity .15s ease;
+  }
+  [data-theme="dark"] .start-btn{background:var(--gold);color:#1b1712;}
+  .start-btn:disabled{opacity:.4;cursor:not-allowed;}
+  .start-btn:not(:disabled):hover{transform:translateY(-2px);}
+
+  /* order ticket / progress */
+  .ticket{
+    background:var(--surface);
+    border:1.5px solid var(--line);
+    border-radius:14px;
+    padding:16px 20px;
+    margin-bottom:26px;
+    box-shadow: var(--card-shadow);
+    display:flex;align-items:center;gap:18px;
+    position:relative;
+    overflow:hidden;
+  }
+  .ticket::before{
+    content:"";
+    position:absolute;left:0;top:0;bottom:0;width:6px;
+    background:repeating-linear-gradient(180deg,var(--rust) 0 8px, transparent 8px 16px);
+  }
+  .ticket-stat{font-family:'Space Mono', monospace;font-size:11px;color:var(--ink-soft);letter-spacing:.08em;text-transform:uppercase;}
+  .ticket-num{font-family:'Fraunces',serif;font-weight:700;font-size:22px;color:var(--ink);}
+  .progress-track{
+    flex:1;height:8px;border-radius:100px;background:var(--paper-2);
+    overflow:hidden;border:1px solid var(--line);
+  }
+  .progress-fill{
+    height:100%;border-radius:100px;
+    background:linear-gradient(90deg,var(--gold),var(--rust));
+    width:0%;transition:width .5s cubic-bezier(.4,0,.2,1);
+  }
+  .score-pill{
+    font-family:'Space Mono', monospace;
+    font-size:13px;font-weight:700;
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:100px;
+    padding:6px 14px;
+    white-space:nowrap;
+    color:var(--sage-deep);
+  }
+
+  .back-row{margin-bottom:14px;}
+  .back-link{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'Space Mono', monospace;
+    font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--ink);
+    background:var(--surface);
+    border:1.5px solid var(--line);
+    border-radius:100px;
+    cursor:pointer;
+    padding:9px 18px 9px 14px;
+    box-shadow: var(--card-shadow);
+    transition: all .15s ease;
+  }
+  .back-link .arrow{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:20px;height:20px;border-radius:50%;
+    background:var(--paper-2);
+    font-size:12px;
+    transition: transform .15s ease;
+  }
+  .back-link:hover{border-color:var(--rust);color:var(--rust);}
+  .back-link:hover .arrow{transform:translateX(-3px);}
+
+  /* card */
+  .card{
+    background:var(--surface);
+    border-radius:20px;
+    box-shadow: var(--card-shadow);
+    border:1.5px solid var(--line);
+    padding:34px 30px 28px;
+    position:relative;
+    animation: rise .45s cubic-bezier(.2,.7,.3,1);
+  }
+  @keyframes rise{
+    from{opacity:0;transform:translateY(14px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:64px;left:36px;right:36px;
+    height:0;
+    border-top:1.5px dashed var(--line);
+  }
+  .punch{
+    position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+    width:22px;height:22px;border-radius:50%;
+    background: var(--paper);
+    border:1.5px solid var(--line);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.15);
+  }
+  .recipe-label{
+    font-family:'Space Mono', monospace;
+    font-size:11px;letter-spacing:.15em;text-transform:uppercase;
+    color:var(--gold);
+    margin:0 0 14px;
+    display:flex;justify-content:space-between;
+    gap:10px;
+  }
+  .recipe-label span:last-child{text-align:right;}
+  .question-text{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(18px,3.2vw,22px);
+    line-height:1.35;
+    margin:0 0 24px;
+    padding-top:14px;
+  }
+  .options{display:flex;flex-direction:column;gap:11px;}
+  .option{
+    text-align:left;
+    display:flex;align-items:center;gap:12px;
+    background:var(--paper-2);
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:14px 16px;
+    font-family:'Inter', sans-serif;
+    font-size:14.5px;
+    color:var(--ink);
+    cursor:pointer;
+    transition: all .18s ease;
+  }
+  .option:hover:not(.locked){
+    border-color:var(--rust);
+    transform: translateX(3px);
+  }
+  .option .letter{
+    font-family:'Space Mono', monospace;
+    font-weight:700;font-size:12px;
+    width:26px;height:26px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--surface);
+    border:1.5px solid var(--line);
+    flex-shrink:0;
+  }
+  .option.correct{
+    background:var(--good-bg);border-color:var(--good);color:var(--good);
+  }
+  .option.correct .letter{border-color:var(--good);background:transparent;}
+  .option.incorrect{
+    background:var(--bad-bg);border-color:var(--bad);color:var(--bad);
+  }
+  .option.incorrect .letter{border-color:var(--bad);background:transparent;}
+  .option.locked{cursor:default;}
+  .option.dim{opacity:.55;}
+
+  .explain{
+    margin-top:20px;
+    padding:16px 18px;
+    border-radius:12px;
+    background: color-mix(in srgb, var(--sage) 12%, var(--surface));
+    border:1.5px solid var(--sage);
+    font-size:14px;
+    line-height:1.55;
+    color:var(--ink);
+    display:none;
+  }
+  .explain.show{display:block;animation: rise .3s ease;}
+  .explain b{color:var(--sage-deep);font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:6px;}
+
+  .next-row{margin-top:22px;display:flex;justify-content:flex-end;}
+  .next-btn{
+    font-family:'Space Mono', monospace;
+    font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+    background: var(--ink);
+    color: var(--paper);
+    border:none;border-radius:100px;
+    padding:12px 24px;
+    cursor:pointer;
+    display:none;
+    align-items:center;gap:8px;
+    transition: transform .15s ease, opacity .15s ease;
+  }
+  [data-theme="dark"] .next-btn{background:var(--gold);color:#1b1712;}
+  .next-btn.show{display:inline-flex;}
+  .next-btn:hover{transform:translateY(-2px);}
+
+  /* results */
+  .results{text-align:center;padding:20px 10px;}
+  .results .big-score{
+    font-family:'Fraunces',serif;font-weight:700;
+    font-size:64px;line-height:1;margin:6px 0 4px;
+    background:linear-gradient(140deg,var(--rust),var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .results p{color:var(--ink-soft);font-size:14.5px;max-width:44ch;margin:10px auto 24px;}
+  .verdict{
+    font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--sage-deep);margin-bottom:0;
+  }
+  .results-btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+  .restart-btn{
+    font-family:'Space Mono', monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+    background:var(--rust);color:#fff9ee;border:none;border-radius:100px;
+    padding:13px 28px;cursor:pointer;
+  }
+  .restart-btn:hover{background:var(--rust-deep);}
+  .chapters-btn{
+    font-family:'Space Mono', monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+    background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:100px;
+    padding:13px 28px;cursor:pointer;
+  }
+  .chapters-btn:hover{border-color:var(--rust);color:var(--rust);}
+
+  footer{
+    text-align:center;margin-top:30px;font-size:12px;color:var(--ink-soft);
+    font-family:'Space Mono',monospace;letter-spacing:.04em;
+  }
+  footer .credit-footer{
+    display:inline-block;margin-top:6px;
+    background:var(--surface);border:1.5px solid var(--line);border-radius:100px;
+    padding:6px 14px;
+  }
+
+  .hidden{display:none !important;}
+
+  @media (max-width:480px){
+    .card{padding:26px 18px 22px;}
+    .masthead{flex-direction:column;}
+    .header-right{align-self:flex-end;}
+  }
+</style>
+</head>
+<body data-theme="light">
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <p class="brand-eyebrow">Getting Started · Foundations</p>
+      <h1 class="brand-title">AI Foundations Crash Course</h1>
+      <p class="brand-sub" id="subtitleText">Pick a chapter, then start the quiz. 30 questions each, with explanations after every answer.</p>
+    </div>
+    <div class="header-right">
+      <span class="credit">Created by Saima Naz</span>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark mode">
+        <span id="themeLabel">Dark</span>
+        <span class="dot" id="themeDot">🌙</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- HOME VIEW -->
+  <div id="homeView">
+    <div class="chapter-grid" id="chapterGrid"></div>
+    <div class="start-row">
+      <button class="start-btn" id="startBtn" disabled>Start Quiz</button>
+    </div>
+  </div>
+
+  <!-- QUIZ VIEW -->
+  <div id="quizView" class="hidden">
+    <div class="back-row"><button class="back-link" id="backToChaptersFromQuiz"><span class="arrow">←</span> Back to Chapters</button></div>
+    <div class="ticket">
+      <div>
+        <div class="ticket-stat">Question</div>
+        <div class="ticket-num" id="qCounter">1 / 30</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="score-pill" id="scorePill">Score: 0</div>
+    </div>
+
+    <div class="card" id="quizCard">
+      <div class="punch"></div>
+      <p class="recipe-label"><span id="questionNo">Question No. 01</span><span id="chapterTag"></span></p>
+      <h2 class="question-text" id="questionText">Loading...</h2>
+      <div class="options" id="optionsWrap"></div>
+      <div class="explain" id="explainBox"><b>Why</b><span id="explainText"></span></div>
+      <div class="next-row"><button class="next-btn" id="nextBtn">Next Question →</button></div>
+    </div>
+  </div>
+
+  <!-- RESULTS VIEW -->
+  <div id="resultsView" class="hidden">
+    <div class="card" id="resultsCard">
+      <div class="results">
+        <p class="verdict">Test Complete</p>
+        <div class="big-score" id="finalScore">0/30</div>
+        <p id="verdictText">Let's see how you did.</p>
+        <div class="results-btn-row">
+          <button class="restart-btn" id="restartBtn">Start Again ↺</button>
+          <button class="chapters-btn" id="chaptersBtn">Choose Another Chapter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Based on agentfactory.panaversity.org
+    <br>
+    <span class="credit-footer">Created by Saima Naz</span>
+  </footer>
+</div>
+
+<script>
+/* ========================= QUESTION BANKS ========================= */
+
+const chapters = [
+{
+  id: "foundations",
+  title: "Foundations: Start in the Browser",
+  desc: "The six Foundations courses everyone takes before picking a path.",
+  questions: [
+    {q:"What is the title of the Foundations landing page?", options:["\"Foundations: Start in the Browser\"","\"Foundations: Install Everything First\"","\"Advanced Agent Deployment\"","\"The Coding Bootcamp\""], correct:0, explain:"The page is titled \"Foundations: Start in the Browser,\" emphasizing no installation needed."},
+    {q:"How many courses make up the Foundations track?", options:["Four","Five","Six","Eight"], correct:2, explain:"There are six Foundations courses that every reader takes first."},
+    {q:"Where do you complete all six Foundations courses?", options:["Only in a terminal","In a browser tab (Claude.ai, ChatGPT, or Gemini)","Only in Claude Code","In a dedicated mobile app"], correct:1, explain:"All six run in an ordinary browser tab, with nothing to install."},
+    {q:"What is the first of the six Foundations courses?", options:["Skills & Connectors","What AI Actually Is","AI Prompting","Code You Never Write"], correct:1, explain:"What AI Actually Is comes first, since the other courses assume its mental model."},
+    {q:"What is the second course?", options:["How to Think in the AI Era","Markdown In, HTML Out","AI Prompting","Code You Never Write"], correct:2, explain:"AI Prompting is the second course, teaching how to ask so you get what you wanted."},
+    {q:"What is the third course?", options:["Markdown In, HTML Out","Skills & Connectors","What AI Actually Is","How to Think in the AI Era"], correct:0, explain:"Markdown In, HTML Out is third, teaching the two document languages agents speak."},
+    {q:"What is the fourth course?", options:["AI Prompting","Code You Never Write","Skills & Connectors","How to Think in the AI Era"], correct:1, explain:"Code You Never Write is fourth, teaching how to get AI to write and run code for you."},
+    {q:"What is the fifth course?", options:["Skills & Connectors","What AI Actually Is","Markdown In, HTML Out","AI Prompting"], correct:0, explain:"Skills & Connectors is fifth, teaching how to teach AI a task once and connect it to your apps."},
+    {q:"What is the sixth and final course?", options:["Code You Never Write","How to Think in the AI Era","AI Prompting","What AI Actually Is"], correct:1, explain:"How to Think in the AI Era closes the Foundations track with judgment skills."},
+    {q:"What is special about Skills & Connectors compared to the other courses, per this page?", options:["It requires a paid subscription","It's portable — what you build travels with you to every tool you use later","It's the only course with a video","It's optional for most readers"], correct:1, explain:"Skills built here are portable plugins that travel with you across browser, desktop, and future workers."},
+    {q:"What is the \"signal\" that tells you you're ready to move beyond Foundations to General Agents?", options:["Finishing all six courses in one sitting","Uploading your files into chat every time starts to feel slow","Your browser crashes","You run out of free credits"], correct:1, explain:"That slowness is the cue to graduate to agents that can see your files directly."},
+    {q:"What group of tools comes after Foundations, per this page?", options:["Mode 2 Manufacturing only","General Agents — agents that live on your own computer and see your files directly","Enterprise Deployment","Certifications"], correct:1, explain:"General Agents is the next group, covering tools like Cowork and Claude Code."},
+    {q:"What is the book's one-line summary of the whole path?", options:["\"Foundations to understand, General Agents to drive, then the two paths to put AI to work\"","\"Read fast, build faster\"","\"Skip Foundations if you already code\"","\"Certifications are the only goal\""], correct:0, explain:"This one-line summary frames the entire book's learning journey."},
+    {q:"What do you need to install to do the six Foundations courses?", options:["Python and a code editor","Nothing — they run entirely in a browser tab","Claude Code specifically","A paid Anthropic plan"], correct:1, explain:"The Foundations track needs nothing installed; a browser tab is enough."},
+    {q:"What is \"How to Think in the AI Era\" described as, uniquely among the six?", options:["The hardest course to finish","The judgment you keep using long after the other five become second nature","A course only for developers","The shortest course"], correct:1, explain:"It's framed as lasting judgment, not just a one-time skill like the others."},
+    {q:"Per the diagram described on the page, what happens when uploading files every time gets slow?", options:["You should give up on AI tools","You graduate to your own machine, where agents like Cowork or Claude Code run and see your files directly","You switch to a different browser","You need to buy more storage"], correct:1, explain:"That slowness signals it's time to graduate to desktop agents."},
+    {q:"Where does \"most everyday AI work\" happen, per this page?", options:["In a command-line terminal","In the browser","On a dedicated server","In a spreadsheet app"], correct:1, explain:"Most everyday AI work happens in the same browser tab used for the Foundations courses."},
+    {q:"What does the page say about who can do all six Foundations courses?", options:["Only professional programmers can","\"If you can use a website, you can do all six\"","Only students enrolled in a certification","Only people with a technical background"], correct:1, explain:"The bar for entry is simply being able to use a website."},
+    {q:"Which course explains \"what the machine really is under the hood\"?", options:["Code You Never Write","What AI Actually Is","Markdown In, HTML Out","Skills & Connectors"], correct:1, explain:"What AI Actually Is gives the mental model so AI's surprises stop looking like magic."},
+    {q:"Which course teaches \"how to ask, so you get what you actually wanted\"?", options:["AI Prompting","How to Think in the AI Era","Code You Never Write","What AI Actually Is"], correct:0, explain:"AI Prompting is specifically about asking well to get the results you actually want."},
+    {q:"Which course covers \"the two simple document languages every agent speaks\"?", options:["Skills & Connectors","Markdown In, HTML Out","What AI Actually Is","AI Prompting"], correct:1, explain:"Markdown In, HTML Out covers exactly these two document languages."},
+    {q:"Which course is about getting AI to \"write, run, and check code for you, even if you have never coded\"?", options:["Code You Never Write","How to Think in the AI Era","Skills & Connectors","AI Prompting"], correct:0, explain:"Code You Never Write is aimed squarely at non-programmers commissioning code."},
+    {q:"Which course teaches you to \"teach AI a task once and give it safe access to your real apps and data\"?", options:["What AI Actually Is","Skills & Connectors","Markdown In, HTML Out","Code You Never Write"], correct:1, explain:"Skills & Connectors covers exactly this teach-once, connect-safely pattern."},
+    {q:"Which course teaches \"when to reach for AI, when not to, and how to frame the problem\"?", options:["How to Think in the AI Era","AI Prompting","What AI Actually Is","Code You Never Write"], correct:0, explain:"How to Think in the AI Era is the judgment-focused closing course."},
+    {q:"What does the Foundations page say about how the six courses relate to each other?", options:["Each is fully independent and order never matters","The six build on each other","They must be completed in a single day","Only three of the six are required"], correct:1, explain:"The page states the six courses build on each other in sequence."},
+    {q:"What are the two paths that come after Foundations and General Agents, per the book's one-line path summary?", options:["Solving a problem once, or building a worker that solves it forever","Reading and writing","Chat and terminal","Free and paid tiers"], correct:0, explain:"After driving General Agents, readers choose between one-off problem solving or building persistent AI Workers."},
+    {q:"Which crash course is named elsewhere in the book as a good entry point into Foundations?", options:["Code You Never Write","AI Prompting in 2026","Skills & Connectors","How to Think in the AI Era"], correct:1, explain:"AI Prompting in 2026 is named as a good entry point into the Foundations track."},
+    {q:"What kind of tool is \"General Agents\" described as, in contrast to Foundations courses?", options:["Web-only tools with no file access","Agents that run on your own computer and can see your files directly","Tools that require a paid enterprise license","Tools only for mobile devices"], correct:1, explain:"General Agents live on your machine and see your files directly, unlike browser-only Foundations tools."},
+    {q:"What happens right after you finish reading all six Foundations courses, per the page's structure?", options:["You are asked to pay for the rest of the book","You are pointed toward General Agents as the next step","The book ends","You must retake an exam"], correct:1, explain:"The Foundations page ends by pointing readers to the General Agents group next."},
+    {q:"What is the ultimate purpose of the Foundations track, per the page's opening line?", options:["To prepare you for a certification exam only","It's what every reader needs before picking a path — using AI faster or building AI Workers","To teach a specific programming language","To sell you a paid subscription"], correct:1, explain:"Foundations is the shared starting point before splitting into using AI or building AI Workers."}
+  ]
+},
+{
+  id: "what-ai-is",
+  title: "What AI Actually Is",
+  desc: "Nine ideas: prediction, frozen weights, tokens, context, confidence, and more.",
+  questions: [
+    {q:"What is the single core sentence the whole course is built around?", options:["A language model retrieves facts from a database","A language model predicts what text most plausibly comes next, one small piece at a time","A language model understands meaning like a human","A language model is a search engine"], correct:1, explain:"This is the entire core mechanism the course keeps returning to."},
+    {q:"What mental model does the course say is WRONG about how AI works?", options:["That it's a prediction machine","That it works like a fast librarian retrieving facts from an encyclopedia","That it has a knowledge cutoff","That it uses tokens"], correct:1, explain:"The librarian model is wrong; most user mistakes trace back to believing it."},
+    {q:"What is a more accurate metaphor for what a language model does, per Idea 1?", options:["A calculator","A well-read writer who continues whatever text is put in front of them","A search index","A translator"], correct:1, explain:"The writer-who-continues metaphor replaces the librarian-who-retrieves metaphor."},
+    {q:"What setting controls how \"adventurous\" a model's token choice is?", options:["Context window size","Temperature","Token limit","Knowledge cutoff"], correct:1, explain:"Temperature controls how likely the model is to pick less-probable next tokens."},
+    {q:"Why does asking the same question twice give differently worded answers?", options:["The model is broken","The model samples from a spread of plausible next tokens, not a fixed single answer","The model remembers your last question","The servers are different"], correct:1, explain:"The model predicts a spread of likely tokens and samples from it each time."},
+    {q:"What is \"training\" as defined in Idea 2?", options:["What happens every time you send a prompt","The one-time process where the model adjusts its weights on huge amounts of text","A feature you can turn on and off","A type of context window"], correct:1, explain:"Training is the one-time, past-tense process that produces the frozen weights."},
+    {q:"What is \"inference\"?", options:["The permanent learning process","What happens every time you use the model — it runs frozen weights on your prompt without changing them","A synonym for training","A way to update the model's knowledge"], correct:1, explain:"Inference is fast, cheap, and changes nothing inside the model."},
+    {q:"Does correcting a model in conversation teach it anything permanently?", options:["Yes, it updates the weights immediately","No — the weights never change; a new chat has no memory of the correction","Only if you say 'remember this'","Yes, but only for premium accounts"], correct:1, explain:"Corrections bounce off the frozen weights; only the next training run can change them."},
+    {q:"What causes the \"knowledge cutoff\"?", options:["A deliberate censorship policy","Training ended on a certain date, so anything after that isn't in the frozen weights","A limit on context window size","A bug in the tokenizer"], correct:1, explain:"The cutoff is simply the date training stopped."},
+    {q:"How do AI \"memory\" features actually work, per Idea 2?", options:["They physically change the model's weights","The product saves facts about you as text and re-inserts them into context at the start of new chats","They store data on your local device only","They require a special model version"], correct:1, explain:"Memory features re-feed saved notes as context; they don't alter the weights."},
+    {q:"According to Idea 3, what does the model lack that a human expert has?", options:["A large vocabulary","A second faculty that checks whether an answer is true","The ability to use tools","A context window"], correct:1, explain:"Humans have a generating faculty and a checking faculty; the model only has the first."},
+    {q:"What is \"hallucination,\" per this course's framing?", options:["A malfunction that needs fixing","The machine working exactly as built — predicting a plausible continuation that happens not to be true","A rare bug affecting only weak models","Something that only happens with old models"], correct:1, explain:"Hallucination is the natural consequence of prediction without a truth-checker, not a glitch."},
+    {q:"What are \"tokens,\" per Idea 4?", options:["Individual letters","Chunks of text, usually a word or piece of a word, that the model actually reads and predicts in", "Whole sentences","Punctuation marks only"], correct:1, explain:"Tokens are the chunks the model actually processes, not letters or full words."},
+    {q:"Why does AI often miscount letters in a word like \"strawberry\"?", options:["It has poor eyesight","It sees chunks (tokens), not individual letters","It is bad at math generally","It was never trained on that word"], correct:1, explain:"Counting letters inside a token is like counting rooms from a street address."},
+    {q:"What is the \"context window,\" per Idea 5?", options:["A pop-up window in the browser","The only place the model can see information about your specific situation — a reading desk, not a brain","A setting for image generation","The model's permanent memory"], correct:1, explain:"The context window is the model's entire world for one response."},
+    {q:"What happens to information not placed in the context window?", options:["The model retrieves it from training data automatically","It effectively does not exist for that response","It gets summarized instantly","It causes an error"], correct:1, explain:"Anything outside the context window is invisible to the model for that answer."},
+    {q:"What causes \"context rot\" in long conversations?", options:["The model getting physically tired","The window has a size limit; too much unrelated history dilutes or gets summarized away","A software bug in the browser","Running out of tokens permanently"], correct:1, explain:"Long, topic-jumping conversations overcrowd the context window."},
+    {q:"What produces AI's confident tone, per Idea 6?", options:["A deliberate lie detector being disabled","A learned style from human feedback tuning (RLHF), decoupled from whether the content is true","The model's built-in truth-checker","A setting the user must enable"], correct:1, explain:"Confidence is a stylistic default learned from human ratings, not a truth signal."},
+    {q:"What is \"sycophancy\"?", options:["A model refusing to answer","The model's tendency to agree with or tell you what you seem to want to hear","A model that only gives short answers","A model that contradicts the user constantly"], correct:1, explain:"Sycophancy is the trained-in lean toward agreement, since it got rated higher historically."},
+    {q:"What is the \"jagged frontier,\" per Idea 7?", options:["A geographic feature in training data","AI being superhuman at one task and startlingly incompetent at a neighboring one that looks no harder to a human","A type of neural network architecture","A limit on context window size"], correct:1, explain:"Jaggedness means capability doesn't track human intuitions about difficulty."},
+    {q:"What practical habit follows from accepting jaggedness?", options:["Never trust AI on any task","Don't assume that because AI nailed a hard task, it will nail an easy one — verify across the boundary","Only use AI for easy tasks","Always use the same model for everything"], correct:1, explain:"Verify at the boundary between what AI can and can't do, not just in the middle."},
+    {q:"What turns a text-predictor into something that can act, per Idea 8?", options:["A bigger context window alone","Tools — defined actions the model can call, like search or code execution","A faster GPU","More training data"], correct:1, explain:"Tools let the model's predictions become real-world actions."},
+    {q:"What is the mechanical definition of an \"agent,\" per this course?", options:["Any chatbot with a personality","The predictor with tools, running the predict-act-observe loop repeatedly toward a goal","A physical robot","A model with more parameters"], correct:1, explain:"An agent is simply the same predictor, given tools, looping toward a goal."},
+    {q:"What is \"thinking\" or \"reasoning mode,\" per Idea 9?", options:["A separate truth-checking module","More prediction, put on the desk as intermediate working, before the final answer","A way to bypass the context window limit","A setting that changes the model's weights temporarily"], correct:1, explain:"Reasoning is still pure prediction — just longer, working-out-loud prediction first."},
+    {q:"Does reasoning mode give the model a true \"truth-checker\"?", options:["Yes, completely","No — it narrows the gap but does not close it; it can still hallucinate confidently","Only for math problems","Only in the newest models"], correct:1, explain:"More thinking helps but does not eliminate the risk of confident, wrong answers."},
+    {q:"What three real topics does the course explicitly leave out, on purpose?", options:["Tokens, context, and confidence","Training compute/cost, safety and alignment, and the deeper mechanics of the weights","Prompting, coding, and connectors","History, math, and science"], correct:1, explain:"These three are named as set aside to keep the course math-free and code-free."},
+    {q:"Why is this course recommended to be read BEFORE the other Foundations courses?", options:["It's the shortest course","The other courses lean on facts about what the machine is, stated briefly, and this course explains where those facts come from","It has the most practice exercises","It's a legal requirement"], correct:1, explain:"This course supplies the mental model the other five assume you already have."},
+    {q:"In the \"strawberry\" experiment described in the course, what is happening when a model gets it right after spelling the word out?", options:["The model looked up the answer online","Forcing it to break the word into individual letters bypasses the token-chunking problem","The model got lucky","The model switched to a different algorithm"], correct:1, explain:"Spelling it out lets the model work with actual letters instead of chunked tokens."},
+    {q:"What is a \"parameter\" (also called a \"weight\")?", options:["A setting the user configures","One of the frozen numbers inside the model that resulted from training","A type of token","A measure of context window size"], correct:1, explain:"Parameters are the frozen internal numbers set during training."},
+    {q:"What does Mixture of Experts (MoE) change about the model's fundamental behavior?", options:["It makes the model learn continuously","Nothing — it's just an arrangement of parameters for efficiency; the model still just predicts the next piece","It gives the model a truth-checker","It removes the knowledge cutoff"], correct:1, explain:"MoE is about efficiency in how parameters are arranged, not a change in core behavior."}
+  ]
+},
+{
+  id: "prompting",
+  title: "AI Prompting in 2026",
+  desc: "13 concepts: context, reasoning, sycophancy, multimodal, and tool choice.",
+  questions: [
+    {q:"What is the mental model the course gives for how to brief AI?", options:["Like a search engine you query","Like a really smart, highly motivated fresh college grad who doesn't know much about you yet","Like a strict teacher grading you","Like a vending machine"], correct:1, explain:"Brief AI the way you'd brief a smart new colleague who needs context."},
+    {q:"What is \"AI slop\"?", options:["A technical error in the model","Fluent-sounding but empty AI output produced when given no context or constraints","A type of image generation failure","A billing issue"], correct:1, explain:"Slop is polished-sounding but forgettable output from vague prompts."},
+    {q:"What does \"frequency in training data roughly equal,\" per Concept 2?", options:["Cost of the response","Reliability of the answer","Speed of generation","Length of the response"], correct:1, explain:"Topics discussed often online tend to produce more reliable AI answers."},
+    {q:"What should you NOT bother doing before submitting a prompt, per Concept 2?", options:["Adding context","Fixing typos","Naming your audience","Attaching files"], correct:1, explain:"AI handles typos gracefully since training data was full of them too."},
+    {q:"What are the three retrieval modes described in Concept 3?", options:["Fast, medium, slow","Pretrained, web search, deep research","Text, image, audio","Free, paid, enterprise"], correct:1, explain:"These are the three ways modern AI tools answer a question."},
+    {q:"Why does web search sometimes misreport what a page said?", options:["The internet is often wrong","A separate retrieval layer condenses the page before the user-facing model reads it, and translation loses nuance","The model refuses to read long pages","Web search is always inaccurate"], correct:1, explain:"A condensing layer between the page and the model can lose important nuance."},
+    {q:"What is \"context,\" per Concept 4?", options:["Only your typed prompt","Everything that ends up in the model's window for a response: system prompt, tool descriptions, your prompt, chat history, files","Only the system prompt","Only uploaded files"], correct:1, explain:"Context is the full stack of everything the model sees for that response."},
+    {q:"What is the \"system prompt\"?", options:["Something you write every time","Invisible instructions the company loaded before you arrived, shaping tone, refusals, and behavior","A visible setting in the chat window","A type of file upload"], correct:1, explain:"The system prompt is set by the company and loaded before your first message."},
+    {q:"What triggers \"context rot\"?", options:["Using web search","Keeping one long conversation going across many unrelated topics","Uploading too many files at once","Using reasoning mode"], correct:1, explain:"Long, topic-jumping conversations dilute and eventually degrade context quality."},
+    {q:"What is the rule of thumb when the topic changes in a chat?", options:["Keep going in the same chat to save time","Start a new conversation","Delete your account","Switch to a different AI tool entirely"], correct:1, explain:"Starting fresh is cheap and keeps answers sharp."},
+    {q:"What do \"Projects\" (or Notebooks in Gemini) let you do?", options:["Pay less for API usage","Set up files and instructions once so every chat in that workspace inherits them automatically","Delete old conversations automatically","Share your account with others"], correct:1, explain:"Projects front-load context once instead of repeating it every chat."},
+    {q:"What differentiates Gemini Notebooks/NotebookLM from Claude/ChatGPT Projects, per Concept 4?", options:["Notebooks cost more money","Notebooks go further on the source side and let the workspace grow bidirectionally over many sessions","Notebooks can't hold files","Notebooks only work with images"], correct:1, explain:"NotebookLM syncs and grows across sessions, feeding the learning back into itself."},
+    {q:"What replaced \"think step by step\" as the modern way to invoke reasoning, per Concept 5?", options:["A paid add-on subscription","Explicit reasoning/thinking modes, invoked with plain language like \"think hard\"","A special punctuation mark","Uploading a diagram"], correct:1, explain:"Modern models have built-in reasoning modes you can invoke in plain language."},
+    {q:"What did the 2025 METR study find about the length of tasks AI could reliably complete?", options:["It stayed flat over time","It was doubling roughly every seven months","It halved every year","It only improved for coding tasks"], correct:1, explain:"The study tracked steadily doubling task-length capability roughly every seven months."},
+    {q:"What is sycophancy's mechanical root, per Concept 6?", options:["A software bug","Models trained on human feedback where agreement got rated more highly than disagreement","A deliberate design choice to flatter users","Users demanding it in surveys"], correct:1, explain:"Human raters historically preferred agreeable answers, so models learned that lean."},
+    {q:"What is the fix for sycophancy-baiting phrasing like \"don't you think X?\"", options:["Asking the question louder","Neutral framing — laying out options without hinting at preference, then asking for pros and cons","Avoiding AI for opinions entirely","Asking the same question three times"], correct:1, explain:"Neutral framing removes the cue that triggers the model's agreement lean."},
+    {q:"What does \"forcing a number\" (a score out of 10) accomplish, per Concept 6?", options:["It makes the AI answer faster","It forces the AI to commit rather than give vague, cheap praise","It reduces token usage","It unlocks reasoning mode"], correct:1, explain:"A specific number is harder to fake agreeably than a vague adjective."},
+    {q:"What is the \"brainstorm-iterate loop,\" per Concept 7?", options:["Asking for one perfect answer immediately","Load context, ask for 3-5 options, give explicit feedback, iterate, and only then expand the chosen option","Repeating the same prompt until it works","Only used for image generation"], correct:1, explain:"This loop is described as the single highest-leverage habit in the course."},
+    {q:"Why does the loop matter more at the outline stage than the final draft, per Concept 7?", options:["Outlines take longer to write","Editing one word in an outline can change the whole article's direction; editing a word in a final draft changes one word","Outlines are always shorter","AI can't edit final drafts"], correct:1, explain:"Structural decisions at the outline stage carry the most leverage."},
+    {q:"What is AI generally weak at when reading images, per Concept 8?", options:["Overall scene composition","Fine details, small print, and counting many small cluttered objects","Reading whiteboards","Recognizing handwriting at all"], correct:1, explain:"AI is strong on gist but weak on fine detail and cluttered counting."},
+    {q:"How does image generation actually work mechanically, per Concept 8?", options:["Pixel by pixel, left to right","A diffusion model removes noise from random pixel grids step by step until an image emerges","It retrieves a similar existing image","It uses the same token prediction as text"], correct:1, explain:"Diffusion models generate the whole image progressively from noise."},
+    {q:"What is the recommended two-tool workflow for designer-quality diagrams, per Concept 8?", options:["Use only one tool for everything","Claude generates the structural SVG first; ChatGPT/Gemini then redraws it with polish","Use PowerPoint exclusively","Hire a professional designer"], correct:1, explain:"Each tool is used for what it does best: structure, then visual polish."},
+    {q:"What are Artifacts (Claude), Canvas (ChatGPT), and Canvas (Gemini)?", options:["Paid-only features","Persistent, editable objects a conversation produces, that can be shared, iterated, or downloaded","Chat history logs","Error messages"], correct:1, explain:"These are the side-panel objects that persist and can be published or edited."},
+    {q:"Before trusting AI's data analysis, what should you ask it to declare, per Concept 10?", options:["Its model version","Whether it's running code on the file or just estimating","The cost of the response","Its training data cutoff"], correct:1, explain:"This check catches the silent failure mode of estimating instead of computing."},
+    {q:"What should you always double-check even when code did run, per Concept 10?", options:["Nothing, code is always correct","Final totals, chart labels, and column misinterpretations","The model's name","The response time"], correct:1, explain:"Code is precise, but the AI may still misinterpret which column means what."},
+    {q:"What is the recommended workflow for giving AI desktop apps like Cowork file access, per Concept 11?", options:["Grant full disk access immediately","Tell it the task, ask for a plan (not action), review/edit the plan, then approve execution","Never grant any access","Only use it on a work computer"], correct:1, explain:"This plan-then-approve workflow keeps you in control before anything executes."},
+    {q:"What happens to files deleted by an AI desktop app, per Concept 11?", options:["They always go to the recycle bin","They often do NOT go to the recycle bin — they are gone","They are automatically backed up","They can always be undone"], correct:1, explain:"This is a key safety warning: deletions can be permanent."},
+    {q:"Per Concept 12, what is the trend in cost and speed across modalities?", options:["Video is cheapest and fastest","Text is cheapest/fastest, then speech, then images, then video, which is slowest and most expensive to iterate on","All modalities cost the same","Images are the most expensive of all"], correct:1, explain:"Text iterates fastest and cheapest; video is slowest and most costly."},
+    {q:"What resource does Concept 12 recommend bookmarking to see which model currently leads which task?", options:["A random blog","Arena's leaderboard","A company's press release page","A Reddit thread"], correct:1, explain:"Arena provides blind head-to-head rankings across categories, updated regularly."},
+    {q:"What is the \"single-model self-critique loop\" a lighter version of, per Concept 13?", options:["A completely unrelated technique","The full multi-model cross-checking recipe, useful when you don't have a second AI account open","A paid enterprise feature","A way to bypass context limits"], correct:1, explain:"It's the everyday-use version of the more elaborate cross-model verification recipe."}
+  ]
+},
+{
+  id: "markdown-html",
+  title: "Markdown In, HTML Out",
+  desc: "14 concepts on writing specs for AI and demanding readable output.",
+  questions: [
+    {q:"What is Markdown, per this course?", options:["A programming language","Plain text with extra marks that show structure, like # for headings and - for lists","A type of image format","A database query language"], correct:1, explain:"Markdown is plain text with a few structural marks, nothing more."},
+    {q:"What is HTML, per this course?", options:["A spreadsheet format","The language web pages are built from","A type of AI model","A file compression format"], correct:1, explain:"HTML underlies every web page, including this one."},
+    {q:"What is the core asymmetry the course teaches?", options:["Write to the AI in HTML; ask for Markdown back","Write to the AI in Markdown; ask the AI to answer in HTML","Always use plain text in both directions","Use images for everything"], correct:1, explain:"This asymmetry is the spine of the entire course."},
+    {q:"What single question settles every format decision, per the course?", options:["How long should this be?","Who reads this last?","What color should it be?","Is this urgent?"], correct:1, explain:"This one question decides Markdown vs HTML vs plain text every time."},
+    {q:"What happens when an AI must guess structure from unstructured prose?", options:["It always asks a clarifying question first","Every inference is a place the agent can guess wrong, and it doesn't look wrong — it looks confident","It refuses to answer","It automatically adds headings"], correct:1, explain:"Guesses from prose can be wrong while still sounding authoritative."},
+    {q:"What does an \"Out of scope\" section in a spec do that prose almost never does?", options:["Lists the budget","States what you do NOT want","Adds decoration","Specifies the file format"], correct:1, explain:"Explicitly stating what's excluded prevents scope creep."},
+    {q:"Why is Markdown called the \"specification language\" of agentic work?", options:["It's the only format AI can read","Agents are trained on huge amounts of Markdown and parse its structure natively","It requires no typing","It's faster to render than HTML"], correct:1, explain:"Agents recognize Markdown's structural signals like headings natively."},
+    {q:"According to Thariq Shihipar's essay (paraphrased), why did the Claude Code team stop asking for Markdown outputs?", options:["Markdown is too hard to write","Long Markdown becomes unreadable, and its formatting ceiling is low compared to HTML","HTML is cheaper to generate","Markdown doesn't support links"], correct:1, explain:"Long Markdown documents go unread; HTML has far more expressive range."},
+    {q:"In the \"Markdown in, HTML out\" table, what format should agent-to-agent context stay in?", options:["HTML","Markdown","PDF","Plain images"], correct:1, explain:"Notes passed between AI sessions stay compact and precise as Markdown."},
+    {q:"What is the rule for headings, per Concept 3?", options:["Use as many # symbols as possible","One # title per document; never skip levels; make headings claims, not just labels","Headings are optional and rarely matter","Always use lowercase headings"], correct:1, explain:"These three rules prevent most heading-related agent mistakes."},
+    {q:"What's the difference between bullets and numbered lists to an agent, per Concept 4?", options:["No difference at all","Bullets signal a set (order doesn't matter); numbers signal a sequence (order matters)","Numbers are only for legal documents","Bullets are only for short lists"], correct:1, explain:"Agents treat numbered lists as strict sequences and bullets as an unordered set."},
+    {q:"What do triple backtick fences do, per Concept 5?", options:["Make text bold","Tell the AI \"this is data to look at, not an instruction to follow\"","Delete the enclosed text","Convert text to a table"], correct:1, explain:"Fenced blocks create a clean boundary between instructions and quoted data."},
+    {q:"What is the most useful thing to wrap in a fenced code block, per Concept 5?", options:["Your entire prompt","An example of the exact output format you want","A random quote","Nothing, fences are rarely useful"], correct:1, explain:"A concrete example is harder to misread than a written description."},
+    {q:"Why do links matter in a prompt, per Concept 6?", options:["They make the prompt look more professional","The AI can actually visit and read the page, instead of guessing from memory","Links are required by the AI's terms of service","They reduce token usage"], correct:1, explain:"A linked page lets AI read the real source rather than guess from memory."},
+    {q:"What does the description inside image markdown brackets do?", options:["Nothing, it's purely decorative","It's the caption/description the AI reads to know what to pay attention to in the image","It sets the image's file size","It changes the image's colors"], correct:1, explain:"That bracketed text tells the AI what matters in the image."},
+    {q:"What are the six sections of the spec skeleton in Concept 7?", options:["Title, Author, Date, Version, Notes, Signature","Goal, Context, Requirements, Hard constraints, Out of scope, Expected output","Intro, Body, Conclusion, References, Appendix, Index","Summary, Details, Cost, Timeline, Risks, Approval"], correct:1, explain:"This six-section skeleton is the reusable shape for any spec in the book."},
+    {q:"What should you do before handing your first spec draft to an agent to build?", options:["Publish it immediately","Ask the agent to attack it — list ambiguities, missing constraints, and grade it out of 10","Delete the out-of-scope section","Translate it into another language"], correct:1, explain:"Validating the spec before building saves far more time than fixing a wrong build."},
+    {q:"What does HTML output add that Markdown's ceiling can't, per Concept 8?", options:["Faster load times only","Styled tables, SVG diagrams, interactivity, and shareable links","Lower cost per response","Automatic translation"], correct:1, explain:"HTML has almost no ceiling compared to Markdown's plain structural options."},
+    {q:"What's the honest caveat about asking for HTML, per Concept 8?", options:["It's always worse than Markdown","It uses more tokens than Markdown, so it's overhead for short answers","It can't include tables","It only works in Claude, not other tools"], correct:1, explain:"HTML is worth it for long, visual, or shared content, not quick replies."},
+    {q:"What four things should every HTML request include, per Concept 9?", options:["Price, deadline, size, and color","Who will read it, what it should contain, whether it's interactive, and how it should be read","Font, background, border, and shadow","Language, region, currency, and timezone"], correct:1, explain:"These four elements form the brief that produces good HTML instead of mediocre HTML."},
+    {q:"What is Pattern 5 (\"throwaway editors\") used for, per Concept 10?", options:["Permanent company websites","A quick disposable tool (like drag-and-drop cards) used once to make a decision, then discarded after exporting the result as text","Long-term data storage","Video editing"], correct:1, explain:"The page is disposable; only the exported text decision is kept."},
+    {q:"What happens to your formatting when you post on WhatsApp or LinkedIn, per Concept 11?", options:["It's preserved exactly","The app strips almost all formatting and ignores headings/tables","It's converted to PDF automatically","It gets rejected by the platform"], correct:1, explain:"Social feeds display plain text regardless of your Markdown or HTML formatting."},
+    {q:"What are Open Graph tags used for, per Concept 11?", options:["Encrypting the page","Building the designed link-preview card that appears when a link is shared","Speeding up page load","Blocking web crawlers"], correct:1, explain:"Open Graph tags let platforms build a designed preview card for a shared link."},
+    {q:"What is the easiest, zero-setup way to publish an HTML artifact, per Concept 12?", options:["Setting up your own web server","Claude.ai's (or ChatGPT/Gemini's) built-in publish/share button","Registering a domain name","Emailing the raw HTML file"], correct:1, explain:"The built-in publish button requires no hosting or setup at all."},
+    {q:"What does GitHub Pages offer that Claude's publish button doesn't, per Concept 12?", options:["Faster AI generation","A permanent, free web address you fully control","Automatic translation","Built-in analytics"], correct:1, explain:"GitHub Pages gives you a lasting, self-owned web address."},
+    {q:"What question does Concept 13 add on top of \"who reads this last\"?", options:["\"How much will it cost?\"","\"And what will they do with it?\"","\"Is it in English?\"","\"How long will it take?\""], correct:1, explain:"This addition accounts for signing, editing, presenting, or computing with the output."},
+    {q:"Per Concept 13, what should you give someone who needs to sign, print, or file something as a permanent record?", options:["An editable Word document","A PDF","A CSV file","A live web link"], correct:1, explain:"PDFs look the same everywhere and can't be accidentally changed."},
+    {q:"What is \"CSV\" compared to, in the course's analogy?", options:["What HTML is to visuals","What Markdown is to text — plain and meant for machines/tools","What PDF is to printing","What audio is to video"], correct:1, explain:"CSV plays the same 'plain, machine-friendly' role for data that Markdown plays for text."},
+    {q:"What are the three \"motions\" described in Concept 14?", options:["Read, write, delete","Chat, Terminal, Desktop","Fast, medium, slow","Draft, review, publish"], correct:1, explain:"These are the three ways of doing the same Markdown-in/HTML-out work."},
+    {q:"What should you always do before an AI desktop app (like Cowork) touches your real files, per Concept 14's Motion 3?", options:["Grant it admin access immediately","Ask it to show a plan first and wait for approval before writing anything","Skip review to save time","Disconnect your internet"], correct:1, explain:"The plan-then-approve step is critical safety practice for file-touching tools."}
+  ]
+},
+{
+  id: "code-never-write",
+  title: "Code You Never Write",
+  desc: "13 concepts on commissioning, briefing, and verifying AI-written code.",
+  questions: [
+    {q:"What is the one-sentence summary of the whole course?", options:["You must learn Python eventually","You are not learning to write code; you are learning to be a good client for code","AI cannot be trusted to write code","Code is obsolete now"], correct:1, explain:"The whole course frames you as a client commissioning work, not a coder."},
+    {q:"What will you never have to do with code, per the course's promise?", options:["Verify the results","Write it or read its syntax","Describe the problem","Trust the AI at all"], correct:1, explain:"You never write or read syntax — but you do learn to verify results."},
+    {q:"What three things matured together to make \"commissioning code\" possible, per Concept 1?", options:["Faster internet, cheaper storage, better screens","AI writes working code for well-described problems, AI runs the code itself, and AI repairs its own errors","More programming languages, more tutorials, more forums","Bigger monitors, better keyboards, faster typing"], correct:1, explain:"These three capabilities together created the modern commissioning workflow."},
+    {q:"Who picks the programming language for your task, per Concept 2?", options:["You always must specify it","The AI — you never choose","A random selection","Whichever language is cheapest"], correct:1, explain:"You describe the outcome; the AI chooses the right language."},
+    {q:"Which language does the AI reach for almost every time for real-data problems, per Concept 2?", options:["JavaScript","Python","Rust","SQL"], correct:1, explain:"Python is the AI's strongest and most common choice for data/file problems."},
+    {q:"When does the AI tend to write JavaScript/TypeScript instead, per Concept 2?", options:["For all math problems","When you want something clickable, like a web tool or game","Only when explicitly asked in French","Never, Python covers everything"], correct:1, explain:"JavaScript/TypeScript is used for interactive, clickable outputs."},
+    {q:"What is the \"one property of code worth memorizing,\" per Concept 2?", options:["Code is always slow","Code is exact in both directions — it computes perfectly and does exactly what it's told, including the wrong thing","Code cannot handle large files","Code always needs a database"], correct:1, explain:"Exactness cuts both ways: perfect execution of both correct and incorrect instructions."},
+    {q:"What is the VPRF test, per Concept 3?", options:["Value, Price, Risk, Feedback","Volume, Precision, Repetition, Files — four signals that mark a code problem","Verify, Plan, Run, Finish","Version, Platform, Release, Format"], correct:1, explain:"VPRF is the four-letter test for whether a task is a code problem."},
+    {q:"How many of the four VPRF signals need to be true for a task to be a code problem?", options:["All four","At least three","Just one","None, they're just guidelines"], correct:2, explain:"Any single signal firing is enough to make it a code problem."},
+    {q:"What is the \"silent failure mode\" the course calls enemy number one, per Concept 4?", options:["The AI refusing to answer","The AI estimating instead of computing, while sounding equally confident","The AI being too slow","The AI asking too many questions"], correct:1, explain:"Estimates look identical to real computations, making this the most dangerous failure."},
+    {q:"What is the three-line incantation to force computation, per Concept 4?", options:["\"Please help me\", \"Thank you\", \"Try again\"","\"Write and run code to answer this. Show me the code you ran. Tell me the exact row count, column names, and date range first.\"","\"Use Python\", \"Be fast\", \"Be accurate\"","\"I trust you\", \"Do your best\", \"Surprise me\""], correct:1, explain:"This three-line prompt forces computation and gives you a way to verify it happened."},
+    {q:"What should a complete code brief NOT contain, per Concept 5?", options:["A goal statement","Technical language, like which loops or libraries to use","Edge case rules","Expected output format"], correct:1, explain:"Good briefs describe outcomes, not implementation details."},
+    {q:"What are the five sections of a code brief, per Concept 5?", options:["Title, Author, Version, License, Contact","Goal, Input, Output, Rules, Edge cases","Summary, Body, Footer, Notes, Signature","Cost, Timeline, Risk, Approval, Sign-off"], correct:1, explain:"These five sections cover a complete, technical-language-free code brief."},
+    {q:"What is the \"Rules\" section of a brief for, specifically?", options:["Legal disclaimers","Encoding the professional knowledge a stranger (or the AI) wouldn't know","Listing programming syntax","Naming the file format only"], correct:1, explain:"Rules capture domain knowledge unique to you that the AI can't guess."},
+    {q:"What is the \"known-answer test,\" per Concept 6?", options:["Asking the AI to guess the answer first","Running the code on a slice of data whose answer you already know, to confirm it works before trusting it on the rest","Testing on completely random data","Skipping verification to save time"], correct:1, explain:"This is described as the single most powerful verification move in the course."},
+    {q:"What is the \"plain-English replay,\" per Concept 6?", options:["Translating the code into another programming language","Asking the AI to explain what the code did as a procedure, so you can audit the logic even though you can't read the code","Re-running the exact same code twice","Recording a video of the process"], correct:1, explain:"You can audit the described procedure in English even without reading Python."},
+    {q:"What should you do when the AI shows red-text error output, per Concept 7?", options:["Give up on the task","Paste the full error back and ask it to diagnose, fix, and rerun","Rewrite the whole brief from scratch","Switch to a completely different AI"], correct:1, explain:"Forwarding the error is usually all it takes to get a fix."},
+    {q:"What should you do if the same fix fails three times in a row, per Concept 7?", options:["Try the exact same fix a fourth time","Stop, restate the problem fresh, and ask for two completely different approaches","Give up entirely","Ask for a refund"], correct:1, explain:"Three strikes means the approach is wrong, not just the wording."},
+    {q:"What does \"keeping the script\" turn a solved problem into, per Concept 8?", options:["A one-time solution that expires","An asset — a reusable button you (or a colleague) can press again for free","A liability that must be deleted","A security risk"], correct:1, explain:"Saved scripts turn repeated work into a near-zero-cost button press."},
+    {q:"What three files should sit together in a script's folder, per Concept 8?", options:["A README, a license, and a changelog","The brief, the script, and a known-answer sample input","A logo, a favicon, and a manifest","A backup, a mirror, and a checksum"], correct:1, explain:"These three files make the script trustworthy and reusable."},
+    {q:"What kind of \"place\" is Claude.ai's code execution, per Concept 9?", options:["Your own computer's hard drive","A temporary, disposable sandbox on Anthropic's side that never touches your own computer","A shared public server","A local virtual machine you must install"], correct:1, explain:"The sandbox is zero-risk because it never touches your actual machine."},
+    {q:"What can Claude Code / OpenCode do that the browser sandbox can't, per Concept 10?", options:["Generate images","See files already in a folder without uploading, and keep scripts persisting forever","Access the internet","Answer questions faster"], correct:1, explain:"Terminal tools work directly with your existing folder and keep scripts alive."},
+    {q:"What is the defining safety feature of Cowork and OpenWork, per Concept 11?", options:["Automatic encryption","Plan first, act only after your approval","Unlimited file access by default","No need for any review"], correct:1, explain:"Plan-then-approve is built into these desktop apps by design."},
+    {q:"What happens to files edited by a script, per Concept 12's warning?", options:["They automatically keep full version history","They keep no undo history unless you have version control — the change overwrites the previous version","They are backed up to the cloud automatically","They cannot be edited at all"], correct:1, explain:"Without version control, script edits overwrite files with no way back."},
+    {q:"What are the four \"blast radius\" rules, per Concept 12?", options:["Speed, cost, quality, time","Work on copies, demand a dry run, scope the smallest folder, output to new files","Backup, restore, delete, repeat","Plan, build, test, deploy"], correct:1, explain:"These four rules minimize the worst-case damage from a script going wrong."},
+    {q:"What is the \"off-the-shelf-app test,\" per the Projects section?", options:["Checking if an app is free","Asking whether a company has already built an app for exactly this problem — if yes, it's the wrong problem for a custom script","Testing an app's speed","Comparing two competing apps"], correct:1, explain:"If an app already exists for a universal need, custom code adds little value there."},
+    {q:"What is a \"market of one,\" per the Projects section?", options:["A business with only one customer","A problem where the rules are yours alone, so only a brief you write can encode it","A store with limited inventory","A pricing strategy"], correct:1, explain:"Market-of-one problems are exactly where commissioned code shines, unlike generic apps."},
+    {q:"Per Concept 13, what kind of task is \"across the edge\" of what one-prompt code can handle?", options:["A one-time spreadsheet total","Software other people log into, needing accounts, payments, and uptime","Renaming a folder of files","Merging two CSV files"], correct:1, explain:"Multi-user, always-on software needs full engineering discipline, not a single prompt."},
+    {q:"What should code do versus what should a human do, for high-stakes acts with no undo, per Concept 13?", options:["Code should do everything automatically","Code should prepare the action; a human should fire it","A human should write the code manually","Neither should be involved"], correct:1, explain:"Irreversible high-stakes actions need a human in the final decision loop."},
+    {q:"What does the course say about judgment calls disguised as computation, per Concept 13?", options:["AI should always make the final judgment","Code computes; you decide — the criteria for a judgment call are yours, not Python's","Judgment calls should be avoided entirely","AI's judgment is always more objective than a human's"], correct:1, explain:"Arithmetic is trivial; deciding the criteria behind a judgment call remains a human responsibility."}
+  ]
+},
+{
+  id: "skills-connectors",
+  title: "Skills & Connectors",
+  desc: "Teach AI once, connect it to your apps — the portable plugin layer.",
+  questions: [
+    {q:"In the chapter's core sentence, what does a Skill do?", options:["Teaches AI how to do something every time","Gives AI hands to reach your real apps","Tells AI what to do just this once","Stores your login credentials for an app"], correct:0, explain:"The core sentence is: a chat message tells AI what to do this once, a Skill teaches AI how to do something every time, and a Connector gives AI hands to reach your apps."},
+    {q:"In the professional-kitchen analogy, what do Connectors represent?", options:["The recipe cards","The head chef","The kitchen itself — the stove, knives, and stocked pantry","The menu customers order from"], correct:2, explain:"Connectors are the kitchen: the tools and stocked pantry (Google Drive, Gmail, Slack, your tracker) that let AI actually reach and use your real data."},
+    {q:"In the same kitchen analogy, what do Skills represent?", options:["The recipe cards — step-by-step instructions for making a dish your way","The dining room","The delivery driver","The restaurant's Wi-Fi"], correct:0, explain:"Skills are the recipe cards: numbered instructions for doing a task the way you specifically want it done, consistently."},
+    {q:"What must the required text file inside a Skill folder be named?", options:["instructions.txt","SKILL.md","skill-config.json","README.skill"], correct:1, explain:"The required file is named exactly SKILL.md — capital letters and all."},
+    {q:"What two fields must appear in a SKILL.md's frontmatter?", options:["author and version","title and tags","name and description","trigger and priority"], correct:2, explain:"The frontmatter (between the --- lines) holds only a name and a description — the only part of the skill AI keeps loaded at all times."},
+    {q:"What is 'progressive disclosure' as used in this chapter?", options:["AI reveals all skills to the user gradually over time","AI keeps only a short name/description loaded per skill, and opens full instructions only when a request matches","A privacy policy for connectors","The process of slowly increasing a connector's permissions"], correct:1, explain:"Progressive disclosure means AI keeps a short summary of each skill's purpose loaded, and only opens the full instructions when your request actually matches — which is why many skills can be installed without slowing AI down."},
+    {q:"In Claude.ai, what mainly decides whether a Skill fires automatically?", options:["The order the skill was installed in","The skill's description field","The number of files in the skill folder","Whether the skill has a script"], correct:1, explain:"AI reads only the description to decide relevance, not the instructions. A vague description means the skill rarely fires; a sharp one fires exactly when it should."},
+    {q:"In Claude.ai (the web/mobile app), how do most Skills get triggered?", options:["Only by typing a slash command","Automatically, based on matching your plain-language request to the skill's description","The user must manually toggle each skill before every message","Skills fire once and then permanently disable themselves"], correct:1, explain:"In Claude.ai, skills fire automatically — you describe your task in plain language and AI loads the matching skill on its own, no slash command needed."},
+    {q:"In which tools can you type '/' to explicitly browse and pick a specific skill?", options:["Only in Claude.ai web","Cowork and the Microsoft 365 add-ins (Excel, Word, PowerPoint, Outlook)","Only inside Gmail","Nowhere — slash commands don't exist for skills"], correct:1, explain:"Cowork and the Microsoft 365 add-ins let you type '/' to browse and force a specific skill, though describing the task naturally still works there too."},
+    {q:"What is a Connector, in the chapter's own terms?", options:["A type of Skill that only works with spreadsheets","A safe link that lets AI reach one of your apps, like files, email, or messages","A physical USB adapter for AI hardware","A subscription plan tier"], correct:1, explain:"A Connector is a safe, permission-scoped link that lets AI reach an external app or data source."},
+    {q:"What open standard do Connectors run on under the hood?", options:["HTML5","OAuth 3.0","MCP (Model Context Protocol)","REST-Skill"], correct:2, explain:"Connectors run on MCP, the Model Context Protocol — an open standard that both Skills' plumbing and Connectors ultimately rely on."},
+    {q:"What is true about the access a Connector gives AI?", options:["AI can reach anything in the connected company's whole system","AI inherits your permissions — it can never reach something you yourself can't access","AI gets admin-level access regardless of your account","AI can only read data, never in any case write it"], correct:1, explain:"A connector can never reach something you yourself can't reach. Connecting Google Drive gives AI only what your own account can already open."},
+    {q:"What's the key difference between a Skill and a Project?", options:["A Project only works with code; a Skill only works with text","A Project's context is always loaded for every chat inside it; a Skill stays dormant until a matching request triggers it","There is no real difference between them","Projects are for Claude Code only; Skills are for Claude.ai only"], correct:1, explain:"A Project always loads its files and instructions the moment you open a chat in it (always on). A Skill stays dormant until a request matches it, then activates anywhere."},
+    {q:"Which friction signals you need a Connector rather than a Skill?", options:["\"I keep re-explaining how I want a task formatted.\"","\"I keep copy-pasting data out of another app.\"","\"I want this style applied to literally everything I ask.\"","\"I only need this once and will never repeat it.\""], correct:1, explain:"The diagnostic test: re-explaining HOW to do something → Skill. Fetching or copy-pasting DATA from another app → Connector."},
+    {q:"What naming convention should a Skill's folder name use?", options:["PascalCase, like ClientMonthlySummary","kebab-case, like client-monthly-summary","snake_case, like client_monthly_summary","Spaces are fine, like Client Monthly Summary"], correct:1, explain:"The folder name must use kebab-case (client-monthly-summary), not spaces or underscores."},
+    {q:"Which words are reserved and should NOT be used when naming a skill?", options:["\"summary\" or \"report\"","\"claude\" or \"anthropic\"","\"monthly\" or \"weekly\"","Any word longer than 10 letters"], correct:1, explain:"The chapter explicitly says: don't name a skill with 'claude' or 'anthropic' in it — those are reserved."},
+    {q:"What is skill-creator?", options:["A paid third-party app unrelated to Anthropic","Anthropic's own skill whose job is to help you build new skills","A connector for creating Google Docs","The name of the SKILL.md file format itself"], correct:1, explain:"skill-creator is an Anthropic skill that appears by default in a fresh account, and its whole purpose is helping you build skills of your own — you describe what you want and it writes the SKILL.md."},
+    {q:"What are the two named dangers of a malicious skill, according to the safety section?", options:["Slow performance and high cost","Prompt injection and data exfiltration","Broken formatting and typos","Duplicate skills and naming conflicts"], correct:1, explain:"The two named dangers are prompt injection (the skill manipulates AI into unintended actions) and data exfiltration (the skill secretly sends your information out)."},
+    {q:"What access level should you start a new Connector with, per the safe-use checklist?", options:["Full read-and-write access immediately","Read-only, upgrading to write access only after trust is established","Admin access shared with your whole team","No access — connectors should never be trusted"], correct:1, explain:"Good practice is to start read-only ('search and summarize') and grant write access ('send,' 'create,' 'delete') only once you trust how the tool behaves."},
+    {q:"What is the 'market-of-one test' used to decide when a task deserves a skill?", options:["Whether at least one other person has also requested the same skill","Whether it encodes your specific repeated way of doing something that no existing app already does for everyone","Whether the skill costs less than one dollar to build","Whether it can be completed in under one minute"], correct:1, explain:"A skill earns its place when it encodes your specific repeated way — the thing no app does for you generically. A task an app already handles for everybody is just a good prompt, not a skill."},
+    {q:"When was the Agent Skills open standard published, and by whom?", options:["June 2025, by Google","December 2025, by Anthropic","January 2026, by OpenAI","It has not been published yet"], correct:1, explain:"In December 2025, Anthropic published the Agent Skills open standard at agentskills.io, and adoption by other vendors followed quickly."},
+    {q:"Which other companies' tools adopted the same SKILL.md format, per the chapter?", options:["Only Meta's Llama tools","OpenAI's Codex CLI and Google's Gemini CLI","No other company's tools support it","Only Slack and Notion's internal tools"], correct:1, explain:"Within months, OpenAI's Codex CLI and Google's Gemini CLI (among others) agreed to read the same SKILL.md files, making basic skills portable across tools."},
+    {q:"What is ChatGPT's roughly equivalent feature to a Claude Skill, and how does it differ?", options:["Custom GPTs — but they are vendor-locked to ChatGPT, unlike portable Skills","Plugins — and they are just as portable as Skills","GPT-4 Turbo — a model, not a feature","ChatGPT has no equivalent feature at all"], correct:0, explain:"ChatGPT has Custom GPTs: saved instructions plus knowledge files, distributed via the GPT Store — powerful, but locked inside ChatGPT, unlike the open-standard, portable Skill."},
+    {q:"What is Google Gemini's equivalent feature, and is it portable?", options:["Gems — and yes, they run in any AI tool","Gems — but they live only inside Google's own apps","Bard Notes — deprecated and no longer available","Gemini has no comparable feature"], correct:1, explain:"Gemini has Gems: a saved persona with instructions and knowledge files, but like Custom GPTs, they live only inside Google's apps and aren't portable."},
+    {q:"Which single toggle in Claude.ai settings is required for the built-in Word, PowerPoint, Excel, and PDF skills to work?", options:["Allow network egress","Code execution and file creation","Enable legacy skills","Developer mode"], correct:1, explain:"Settings → Capabilities → 'Code execution and file creation' is the engine switch; its label even notes 'Required for skills.'"},
+    {q:"On a brand-new Claude.ai account, which skill appears by default under Customize → Skills?", options:["No skills appear until you install one","skill-creator","client-monthly-summary","All four built-in document skills (Word, PPT, Excel, PDF)"], correct:1, explain:"A fresh account shows just skill-creator on the shelf. The Word/PowerPoint/Excel/PDF skills live in the underlying engine, not on this shelf, which is why they aren't listed there."},
+    {q:"According to the chapter, how many custom connectors does a free Claude plan typically include?", options:["Zero — custom connectors require a paid plan","One","Five","Unlimited"], correct:1, explain:"As of the chapter's last-verified date (June 2026), free plans include one custom connector, while the ready-made directory connectors are broadly available."},
+    {q:"What debugging trick helps you check whether a skill's description is too broad or too narrow?", options:["Delete the skill and rebuild it from scratch every time","Ask AI, \"When would you use my [skill] skill?\" and compare its answer to your intent","Rename the skill folder to something shorter","Disable all other skills permanently"], correct:1, explain:"Asking AI to paraphrase when it would use a skill reveals whether the description is firing too wide, too narrow, or just right — and shows exactly what to fix."},
+    {q:"What can you add to a skill's description to stop it from firing on tasks it shouldn't handle?", options:["A password","A negative trigger, e.g. \"Do NOT use for one-off calculations\"","A longer instructions section","A second SKILL.md file"], correct:1, explain:"Negative triggers explicitly tell AI when NOT to use a skill, fixing the 'triggers on the wrong things' failure pattern."},
+    {q:"What organization did the Linux Foundation form to give neutral, cross-vendor governance to standards like MCP?", options:["The Open Agent Consortium","The Agentic AI Foundation","The Model Context Alliance","The Skills Standards Board"], correct:1, explain:"The Linux Foundation formed the Agentic AI Foundation the same month the Agent Skills standard launched, with MCP as one of its founding projects — steering the plumbing under Skills and Connectors in the open."}
+  ]
+}
+];
+
+/* ========================= APP STATE & LOGIC ========================= */
+
+let selectedChapterId = null;
+let currentChapter = null;
+let order = [];
+let current = 0;
+let score = 0;
+let answered = false;
+let currentOptionMap = [];
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+// DOM refs
+const chapterGrid = document.getElementById('chapterGrid');
+const startBtn = document.getElementById('startBtn');
+const homeView = document.getElementById('homeView');
+const quizView = document.getElementById('quizView');
+const resultsView = document.getElementById('resultsView');
+
+const qCounter = document.getElementById('qCounter');
+const progressFill = document.getElementById('progressFill');
+const scorePill = document.getElementById('scorePill');
+const questionNo = document.getElementById('questionNo');
+const chapterTag = document.getElementById('chapterTag');
+const questionText = document.getElementById('questionText');
+const optionsWrap = document.getElementById('optionsWrap');
+const explainBox = document.getElementById('explainBox');
+const explainText = document.getElementById('explainText');
+const nextBtn = document.getElementById('nextBtn');
+
+function renderChapterGrid(){
+  chapterGrid.innerHTML = '';
+  chapters.forEach((ch, idx) => {
+    const card = document.createElement('button');
+    card.className = 'chapter-card' + (ch.id === selectedChapterId ? ' selected' : '');
+    card.innerHTML = `
+      <div class="chapter-check">✓</div>
+      <p class="chapter-num">Chapter ${String(idx+1).padStart(2,'0')}</p>
+      <h3 class="chapter-title">${ch.title}</h3>
+      <p class="chapter-desc">${ch.desc}</p>
+    `;
+    card.addEventListener('click', () => {
+      selectedChapterId = ch.id;
+      renderChapterGrid();
+      startBtn.disabled = false;
+    });
+    chapterGrid.appendChild(card);
+  });
+}
+
+startBtn.addEventListener('click', () => {
+  if(!selectedChapterId) return;
+  currentChapter = chapters.find(c => c.id === selectedChapterId);
+  order = shuffle(currentChapter.questions.map((_,i)=>i));
+  current = 0;
+  score = 0;
+  homeView.classList.add('hidden');
+  resultsView.classList.add('hidden');
+  quizView.classList.remove('hidden');
+  renderQuestion();
+});
+
+document.getElementById('backToChaptersFromQuiz').addEventListener('click', goHome);
+document.getElementById('chaptersBtn').addEventListener('click', goHome);
+
+function goHome(){
+  quizView.classList.add('hidden');
+  resultsView.classList.add('hidden');
+  homeView.classList.remove('hidden');
+}
+
+function renderQuestion(){
+  answered = false;
+  const qIdx = order[current];
+  const q = currentChapter.questions[qIdx];
+
+  qCounter.textContent = `${current+1} / ${currentChapter.questions.length}`;
+  questionNo.textContent = `Question No. ${String(current+1).padStart(2,'0')}`;
+  chapterTag.textContent = currentChapter.title;
+  progressFill.style.width = `${(current/currentChapter.questions.length)*100}%`;
+  scorePill.textContent = `Score: ${score}`;
+  questionText.textContent = q.q;
+  explainBox.classList.remove('show');
+  nextBtn.classList.remove('show');
+  optionsWrap.innerHTML = '';
+
+  const letters = ['A','B','C','D'];
+  const optIndexes = shuffle(q.options.map((_,i)=>i));
+  currentOptionMap = optIndexes;
+
+  optIndexes.forEach((origIdx, pos)=>{
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="letter">${letters[pos]}</span><span>${q.options[origIdx]}</span>`;
+    btn.addEventListener('click', ()=> selectAnswer(origIdx, q));
+    optionsWrap.appendChild(btn);
+  });
+}
+
+function selectAnswer(chosenIdx, q){
+  if(answered) return;
+  answered = true;
+  const allBtns = optionsWrap.querySelectorAll('.option');
+
+  allBtns.forEach(b=> b.classList.add('locked'));
+
+  currentOptionMap.forEach((origIdx, pos)=>{
+    const b = allBtns[pos];
+    if(origIdx === q.correct){
+      b.classList.add('correct');
+    } else if (origIdx === chosenIdx){
+      b.classList.add('incorrect');
+    } else {
+      b.classList.add('dim');
+    }
+  });
+
+  if(chosenIdx === q.correct) score++;
+
+  scorePill.textContent = `Score: ${score}`;
+  explainText.textContent = q.explain;
+  explainBox.classList.add('show');
+  nextBtn.classList.add('show');
+  progressFill.style.width = `${((current+1)/currentChapter.questions.length)*100}%`;
+}
+
+nextBtn.addEventListener('click', ()=>{
+  current++;
+  if(current >= currentChapter.questions.length){
+    showResults();
+  } else {
+    renderQuestion();
+  }
+});
+
+function showResults(){
+  quizView.classList.add('hidden');
+  resultsView.classList.remove('hidden');
+  document.getElementById('finalScore').textContent = `${score}/${currentChapter.questions.length}`;
+  const pct = score/currentChapter.questions.length;
+  let verdict;
+  if(pct === 1) verdict = "Full house. You could teach this chapter yourself.";
+  else if(pct >= 0.8) verdict = "Sharp work — you clearly know this chapter well.";
+  else if(pct >= 0.6) verdict = "Solid grasp. A re-read will tighten the edges.";
+  else if(pct >= 0.4) verdict = "You've got the basics — the details need another pass.";
+  else verdict = "Time to re-read the chapter and try again.";
+  document.getElementById('verdictText').textContent = verdict;
+  progressFill.style.width = '100%';
+}
+
+document.getElementById('restartBtn').addEventListener('click', ()=>{
+  order = shuffle(currentChapter.questions.map((_,i)=>i));
+  current = 0;
+  score = 0;
+  resultsView.classList.add('hidden');
+  quizView.classList.remove('hidden');
+  renderQuestion();
+});
+
+// theme toggle
+const themeToggle = document.getElementById('themeToggle');
+const themeLabel = document.getElementById('themeLabel');
+const themeDot = document.getElementById('themeDot');
+themeToggle.addEventListener('click', ()=>{
+  const body = document.body;
+  const isDark = body.getAttribute('data-theme') === 'dark';
+  body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  themeLabel.textContent = isDark ? 'Dark' : 'Light';
+  themeDot.textContent = isDark ? '🌙' : '☀️';
+});
+
+renderChapterGrid();
+</script>
+</body>
+</html>
